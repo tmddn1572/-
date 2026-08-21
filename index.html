@@ -60,7 +60,10 @@ input{font-family:inherit;}
 .brand-mark{width:26px;height:26px;color:var(--yellow);flex:none;}
 .brand-name{font-weight:800;font-size:18px;letter-spacing:0.5px;color:var(--text);}
 .brand-sub{font-size:11px;color:var(--text-dim);border-left:1px solid var(--border-light);padding-left:8px;margin-left:2px;display:none;}
-.live-dot{display:flex;align-items:center;gap:5px;margin-left:auto;font-size:11px;color:var(--text-dim);}
+.cash-badge{display:flex;align-items:center;gap:6px;margin-left:auto;padding:6px 10px;background:var(--bg-3);border:1px solid var(--border-light);border-radius:16px;font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;}
+.cash-badge svg{width:14px;height:14px;color:var(--yellow);flex:none;}
+.cash-badge::after{content:'KRW';color:var(--text-dim);font-size:10.5px;font-weight:500;}
+.live-dot{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-dim);flex:none;}
 .live-dot span.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite;}
 @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.35;}}
 
@@ -258,11 +261,15 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;}
   .order-panel-wrap{grid-column:1/-1;}
 }
 @media(max-width:768px){
-  .topbar{padding:8px 12px;}
+  .topbar{padding:8px 12px;gap:6px;}
+  .live-dot-text{display:none;}
   .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:80;background:var(--bg-1);justify-content:space-between;padding:2px 4px;border-top:1px solid var(--border);border-bottom:none;}
   .tab-btn{flex-direction:column;flex:1;padding:8px 2px;font-size:10px;gap:3px;}
   main{padding-bottom:58px;}
   .detail-grid{grid-template-columns:1fr;}
+  .chart-col{order:1;}
+  .order-panel-wrap{order:2;}
+  .book-col{order:3;}
   .market-table thead th:nth-child(5),.market-table td:nth-child(5){display:none;}
   #chartCanvas{height:280px;}
   .wallet-cards{grid-template-columns:1fr 1fr;}
@@ -284,7 +291,11 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;}
       <span class="brand-name">MOKIT</span>
       <span class="brand-sub">모의 코인 선물거래소</span>
     </div>
-    <div class="live-dot"><span class="dot"></span>실시간 시뮬레이션</div>
+    <div class="cash-badge" id="topCashBadge">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 10H21" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="14.5" r="1.2" fill="currentColor"/></svg>
+      <span class="mono" id="topCashValue">0</span>
+    </div>
+    <div class="live-dot"><span class="dot"></span><span class="live-dot-text">실시간 시뮬레이션</span></div>
   </header>
 
   <div class="ticker-tape"><div class="ticker-track" id="tickerTrack"></div></div>
@@ -333,7 +344,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;}
       <div class="detail-header" id="detailHeader"></div>
 
       <div class="detail-grid">
-        <div style="min-width:0;">
+        <div class="chart-col" style="min-width:0;">
           <div class="tf-tabs" id="tfTabs">
             <button class="tf-btn active" data-tf="1">1분</button>
             <button class="tf-btn" data-tf="5">5분</button>
@@ -345,7 +356,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;}
           </div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:12px;min-width:0;">
+        <div class="book-col" style="display:flex;flex-direction:column;gap:12px;min-width:0;">
           <div class="panel">
             <div class="panel-title">호가</div>
             <div id="orderBookAsks" class="book-rows"></div>
@@ -477,16 +488,16 @@ const LEVERAGE_OPTIONS = [1,3,5,10,20,50,100];
 const STORAGE_KEY = 'mokit_state_v1';
 
 const COIN_DEFS = [
-  {symbol:'BTC',  name:'비트코인',   price:82000000, sigma:0.00015, decimals:0, qtyMin:0.0005, qtyMax:0.35},
-  {symbol:'ETH',  name:'이더리움',   price:4300000,  sigma:0.00020, decimals:0, qtyMin:0.01,   qtyMax:4},
-  {symbol:'XRP',  name:'리플',       price:820,      sigma:0.00035, decimals:1, qtyMin:20,     qtyMax:4000},
-  {symbol:'SOL',  name:'솔라나',     price:210000,   sigma:0.00030, decimals:0, qtyMin:0.05,   qtyMax:20},
-  {symbol:'DOGE', name:'도지코인',   price:185,      sigma:0.00050, decimals:1, qtyMin:50,     qtyMax:9000},
-  {symbol:'ADA',  name:'에이다',     price:560,      sigma:0.00035, decimals:1, qtyMin:20,     qtyMax:5000},
-  {symbol:'TRX',  name:'트론',       price:195,      sigma:0.00028, decimals:1, qtyMin:30,     qtyMax:6000},
-  {symbol:'AVAX', name:'아발란체',   price:28000,    sigma:0.00038, decimals:0, qtyMin:0.2,    qtyMax:60},
-  {symbol:'DOT',  name:'폴카닷',     price:6200,     sigma:0.00032, decimals:0, qtyMin:1,      qtyMax:400},
-  {symbol:'LINK', name:'체인링크',   price:18500,    sigma:0.00032, decimals:0, qtyMin:0.5,    qtyMax:150},
+  {symbol:'BTC',  name:'비트코인',   price:82000000, sigma:0.00007, decimals:0, qtyMin:0.0005, qtyMax:0.35},
+  {symbol:'ETH',  name:'이더리움',   price:4300000,  sigma:0.00009, decimals:0, qtyMin:0.01,   qtyMax:4},
+  {symbol:'XRP',  name:'리플',       price:820,      sigma:0.00016, decimals:1, qtyMin:20,     qtyMax:4000},
+  {symbol:'SOL',  name:'솔라나',     price:210000,   sigma:0.00014, decimals:0, qtyMin:0.05,   qtyMax:20},
+  {symbol:'DOGE', name:'도지코인',   price:185,      sigma:0.00022, decimals:1, qtyMin:50,     qtyMax:9000},
+  {symbol:'ADA',  name:'에이다',     price:560,      sigma:0.00016, decimals:1, qtyMin:20,     qtyMax:5000},
+  {symbol:'TRX',  name:'트론',       price:195,      sigma:0.00013, decimals:1, qtyMin:30,     qtyMax:6000},
+  {symbol:'AVAX', name:'아발란체',   price:28000,    sigma:0.00017, decimals:0, qtyMin:0.2,    qtyMax:60},
+  {symbol:'DOT',  name:'폴카닷',     price:6200,     sigma:0.00015, decimals:0, qtyMin:1,      qtyMax:400},
+  {symbol:'LINK', name:'체인링크',   price:18500,    sigma:0.00015, decimals:0, qtyMin:0.5,    qtyMax:150},
 ];
 
 /* =========================================================
@@ -603,15 +614,15 @@ function simulateTick(coin){
   }
 
   // regime transition
-  if(Math.random() < 0.0007){
-    if(coin.regime === 'quiet'){ coin.regime = 'volatile'; coin.regimeMult = randRange(1.8,3.0); }
-    else { coin.regime = 'quiet'; coin.regimeMult = randRange(0.35,0.7); }
+  if(Math.random() < 0.0005){
+    if(coin.regime === 'quiet'){ coin.regime = 'volatile'; coin.regimeMult = randRange(1.3,1.9); }
+    else { coin.regime = 'quiet'; coin.regimeMult = randRange(0.4,0.7); }
   }
 
   // event trigger
-  if(!coin.event.active && Math.random() < 0.0011){
-    const duration = randInt(10,40);
-    const magnitude = randRange(0.02,0.09);
+  if(!coin.event.active && Math.random() < 0.0006){
+    const duration = randInt(15,45);
+    const magnitude = randRange(0.008,0.03);
     coin.event = {active:true, ticksLeft:duration, dir: Math.random()<0.5?-1:1, driftPerTick: magnitude/duration};
   }
   let eventPct = 0;
@@ -625,7 +636,7 @@ function simulateTick(coin){
   if(coin.fakeoutTimer){
     coin.fakeoutTimer.ticksLeft--;
     if(coin.fakeoutTimer.ticksLeft <= 0){
-      coin.reaction = {active:true, ticksLeft: randInt(4,9), force: -coin.fakeoutTimer.dir * coin.sigmaBase * 3.2};
+      coin.reaction = {active:true, ticksLeft: randInt(4,9), force: -coin.fakeoutTimer.dir * coin.sigmaBase * 2.0};
       coin.fakeoutTimer = null;
     }
   }
@@ -641,7 +652,7 @@ function simulateTick(coin){
       const fromBelow = coin.price < nearest;
       if(Math.random() < 0.67){
         // reject: push away from level
-        coin.reaction = {active:true, ticksLeft: randInt(4,10), force: (fromBelow?-1:1) * coin.sigmaBase * 3.5};
+        coin.reaction = {active:true, ticksLeft: randInt(4,10), force: (fromBelow?-1:1) * coin.sigmaBase * 2.2};
       } else {
         // breakout, maybe fakeout later
         if(Math.random() < 0.3){
@@ -659,14 +670,14 @@ function simulateTick(coin){
   }
 
   // baseline slow trend + mean reversion
-  coin.baseline += (coin.price - coin.baseline) * 0.0015;
-  const reversionPct = (coin.baseline - coin.price) / coin.price * 0.03;
+  coin.baseline += (coin.price - coin.baseline) * 0.0012;
+  const reversionPct = (coin.baseline - coin.price) / coin.price * 0.035;
 
   // random walk
   const walkPct = gaussianRandom() * coin.sigmaBase * coin.regimeMult;
 
   let totalPct = walkPct + reversionPct + eventPct + reactionPct;
-  totalPct = clamp(totalPct, -0.03, 0.03);
+  totalPct = clamp(totalPct, -0.012, 0.012);
 
   coin.prevPrice = coin.price;
   coin.price = Math.max(coin.decimals>=1 ? 0.01 : (coin.symbol==='BTC'?1000:1), coin.price * (1+totalPct));
@@ -1149,6 +1160,9 @@ function renderPositions(){
 /* =========================================================
    RENDER: WALLET
 ========================================================= */
+function renderCashBadge(){
+  document.getElementById('topCashValue').textContent = formatWon(state.cash);
+}
 function renderWallet(){
   let posValue = 0;
   for(const pos of state.positions){
@@ -1271,6 +1285,7 @@ function tick(){
   }
   checkLiquidations();
   renderTicker();
+  renderCashBadge();
   if(state.activeView === 'market') renderMarket();
   if(state.activeView === 'detail'){
     renderDetailHeader();
@@ -1350,6 +1365,7 @@ function init(){
   setDirection('long');
   renderMarket();
   renderTicker();
+  renderCashBadge();
   renderPositions();
   renderWallet();
   renderHistory();
